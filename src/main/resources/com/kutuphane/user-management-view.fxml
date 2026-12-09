@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/22"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.kutuphane.controller.UserController"
+            style="-fx-background-color: #f1f5f9;">
+
+    <VBox spacing="15"
+          AnchorPane.topAnchor="15"
+          AnchorPane.bottomAnchor="15"
+          AnchorPane.leftAnchor="15"
+          AnchorPane.rightAnchor="15">
+
+        <VBox spacing="5"
+              style="-fx-background-color: #102c3c;
+                     -fx-background-radius: 12;
+                     -fx-padding: 20;">
+
+            <Label text="Kullanıcı Yönetimi"
+                   style="-fx-font-size: 25px;
+                          -fx-font-weight: bold;
+                          -fx-text-fill: white;"/>
+
+            <Label text="Üye ve personel kayıtlarını yönetin."
+                   style="-fx-text-fill: #cbd5e1;"/>
+        </VBox>
+
+        <HBox spacing="15" VBox.vgrow="ALWAYS">
+
+            <!-- Kullanıcı listesi -->
+            <VBox spacing="12" HBox.hgrow="ALWAYS"
+                  minWidth="250"
+                  style="-fx-background-color: white;
+                         -fx-background-radius: 12;
+                         -fx-padding: 15;">
+
+                <Label text="Kullanıcı Listesi"
+                       style="-fx-font-size: 18px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #102c3c;"/>
+
+                <TextField fx:id="txtSearch"
+                           promptText="Ad, kullanıcı adı veya ID ara..."
+                           prefHeight="38"/>
+
+                <TableView fx:id="userTable" VBox.vgrow="ALWAYS">
+                    <columns>
+
+                        <TableColumn fx:id="idColumn"
+                                     prefWidth="35" text="ID"/>
+
+                        <TableColumn fx:id="usernameColumn"
+                                     prefWidth="90" text="Kullanıcı"/>
+
+                        <TableColumn fx:id="fullNameColumn"
+                                     prefWidth="110" text="Ad Soyad"/>
+
+                        <TableColumn fx:id="phoneColumn"
+                                     prefWidth="115" text="Telefon"/>
+
+                        <TableColumn fx:id="emailColumn"
+                                     prefWidth="160" text="E-posta"/>
+
+                        <TableColumn fx:id="roleColumn"
+                                     prefWidth="75" text="Rol"/>
+
+                        <TableColumn fx:id="debtColumn"
+                                     prefWidth="65" text="Borç"/>
+
+                    </columns>
+                </TableView>
+
+                <Button text="Üyenin Ödünç Detayı" onAction="#handleMemberLoans"
+                        maxWidth="Infinity" prefHeight="38"/>
+                <Button text="Seçilen Kullanıcıyı Sil"
+                        onAction="#handleDeleteUser"
+                        maxWidth="Infinity" prefHeight="38"
+                        style="-fx-background-color: #963b42;
+                               -fx-text-fill: white;
+                               -fx-background-radius: 7;"/>
+            </VBox>
+
+            <!-- Kullanıcı formu -->
+            <VBox spacing="10" prefWidth="280" minWidth="250"
+                  style="-fx-background-color: white;
+                         -fx-background-radius: 12;
+                         -fx-padding: 15;">
+
+                <Label text="Kullanıcı Bilgileri"
+                       style="-fx-font-size: 17px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #102c3c;"/>
+
+                <ScrollPane fitToWidth="true"
+                            hbarPolicy="NEVER"
+                            VBox.vgrow="ALWAYS"
+                            style="-fx-background-color: transparent;
+                                   -fx-background: white;">
+
+                    <VBox spacing="8" style="-fx-padding: 5;">
+
+                        <Label text="Ad Soyad"/>
+                        <TextField fx:id="txtFullName"
+                                   promptText="Ad ve soyad"
+                                   prefHeight="36"/>
+
+                        <Label text="Kullanıcı Adı"/>
+                        <TextField fx:id="txtUsername"
+                                   promptText="Kullanıcı adı"
+                                   prefHeight="36"/>
+
+                        <Label text="Telefon Numarası"/>
+                        <TextField fx:id="txtPhone"
+                                   promptText="05XXXXXXXXX"
+                                   prefHeight="36"/>
+
+                        <Label text="E-posta Adresi"/>
+                        <TextField fx:id="txtEmail"
+                                   promptText="ornek@email.com"
+                                   prefHeight="36"/>
+
+                        <Label text="Şifre"/>
+                        <PasswordField fx:id="txtPassword"
+                                       promptText="Şifre giriniz"
+                                       prefHeight="36"/>
+
+                        <Label text="Kullanıcı Rolü"/>
+                        <ComboBox fx:id="cmbRole"
+                                  promptText="Rol seçiniz"
+                                  maxWidth="Infinity"
+                                  prefHeight="36"/>
+
+                    </VBox>
+                </ScrollPane>
+
+                <HBox spacing="7">
+
+                    <Button text="Ekle"
+                            onAction="#handleAddUser"
+                            HBox.hgrow="ALWAYS"
+                            maxWidth="Infinity" prefHeight="38"
+                            style="-fx-background-color: #102c3c;
+                                   -fx-text-fill: white;
+                                   -fx-background-radius: 7;"/>
+
+                    <Button text="Güncelle"
+                            onAction="#handleUpdateUser"
+                            HBox.hgrow="ALWAYS"
+                            maxWidth="Infinity" prefHeight="38"
+                            style="-fx-background-color: #16836d;
+                                   -fx-text-fill: white;
+                                   -fx-background-radius: 7;"/>
+                </HBox>
+
+                <Button text="Temizle"
+                        onAction="#handleClearForm"
+                        maxWidth="Infinity" prefHeight="38"
+                        style="-fx-background-color: #eaf0f4;
+                               -fx-text-fill: #102c3c;
+                               -fx-background-radius: 7;"/>
+            </VBox>
+        </HBox>
+    </VBox>
+</AnchorPane>

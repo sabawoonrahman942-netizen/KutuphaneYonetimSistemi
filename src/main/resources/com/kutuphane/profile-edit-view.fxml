@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/22"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.kutuphane.controller.ProfileController"
+            style="-fx-background-color: #f1f5f9;">
+
+    <ScrollPane fitToWidth="true"
+                AnchorPane.topAnchor="0"
+                AnchorPane.bottomAnchor="0"
+                AnchorPane.leftAnchor="0"
+                AnchorPane.rightAnchor="0">
+
+        <VBox spacing="15"
+              style="-fx-padding: 15; -fx-background-color: #f1f5f9;">
+
+            <VBox spacing="5"
+                  style="-fx-background-color: #102c3c;
+                         -fx-background-radius: 12;
+                         -fx-padding: 20;">
+
+                <Label text="Profil Yönetimi"
+                       style="-fx-font-size: 25px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: white;"/>
+
+                <Label text="Kişisel bilgilerinizi görüntüleyin ve güncelleyin."
+                       style="-fx-text-fill: #cbd5e1;"/>
+            </VBox>
+
+            <VBox spacing="10" maxWidth="450"
+                  style="-fx-background-color: white;
+                         -fx-background-radius: 12;
+                         -fx-padding: 20;">
+
+                <Label fx:id="lblUsername"
+                       wrapText="true"
+                       style="-fx-font-size: 16px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #102c3c;"/>
+
+                <Separator/>
+
+                <Label text="Ad Soyad"/>
+                <TextField fx:id="txtFullName"
+                           prefHeight="35"/>
+
+                <Label text="Telefon Numarası"/>
+                <TextField fx:id="txtPhone"
+                           promptText="05XXXXXXXXX"
+                           prefHeight="35"/>
+
+                <Label text="E-posta Adresi"/>
+                <TextField fx:id="txtEmail"
+                           promptText="ornek@email.com"
+                           prefHeight="35"/>
+
+                <Label text="Yeni Şifre"/>
+                <PasswordField fx:id="txtNewPassword"
+                               promptText="Değiştirmeyecekseniz boş bırakın"
+                               prefHeight="35"/>
+
+                <Label text="Şifre Tekrar"/>
+                <PasswordField fx:id="txtConfirmPassword"
+                               promptText="Yeni şifreyi doğrulayın"
+                               prefHeight="35"/>
+
+                <Button text="Değişiklikleri Kaydet"
+                        onAction="#handleSaveProfile"
+                        maxWidth="Infinity"
+                        prefHeight="40"
+                        style="-fx-background-color: #16836d;
+                               -fx-text-fill: white;
+                               -fx-background-radius: 7;"/>
+
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</AnchorPane>

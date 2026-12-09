@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/22"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.kutuphane.controller.BookController"
+            style="-fx-background-color: #f1f5f9;">
+
+    <VBox spacing="15"
+          AnchorPane.topAnchor="15"
+          AnchorPane.bottomAnchor="15"
+          AnchorPane.leftAnchor="15"
+          AnchorPane.rightAnchor="15">
+
+        <!-- Üst başlık -->
+        <VBox spacing="5"
+              style="-fx-background-color: #102c3c;
+                     -fx-background-radius: 12;
+                     -fx-padding: 20;">
+
+            <Label text="Kitap Yönetimi"
+                   style="-fx-font-size: 25px;
+                          -fx-font-weight: bold;
+                          -fx-text-fill: white;"/>
+
+            <Label text="Kitap kayıtlarını ve envanteri yönetin."
+                   style="-fx-text-fill: #cbd5e1;"/>
+        </VBox>
+
+        <HBox spacing="15" VBox.vgrow="ALWAYS">
+
+            <!-- Kitap listesi -->
+            <VBox spacing="12" HBox.hgrow="ALWAYS"
+                  minWidth="200"
+                  style="-fx-background-color: white;
+                         -fx-background-radius: 12;
+                         -fx-padding: 15;">
+
+                <Label text="Kitap Envanteri"
+                       style="-fx-font-size: 18px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #102c3c;"/>
+
+                <TextField fx:id="txtSearch"
+                           promptText="Kitap, yazar veya ISBN ara..."
+                           prefHeight="38"
+                           style="-fx-background-color: #f8fafc;
+                                  -fx-border-color: #cbd5e1;
+                                  -fx-border-radius: 6;"/>
+
+                <ScrollPane fitToWidth="true"
+                            hbarPolicy="NEVER"
+                            VBox.vgrow="ALWAYS"
+                            style="-fx-background-color: transparent;">
+
+                    <FlowPane fx:id="bookCardFlowPane"
+                              hgap="10" vgap="10"
+                              style="-fx-background-color: white;
+                                     -fx-padding: 5;"/>
+                </ScrollPane>
+
+                <Button text="Seçilen Kitabı Sil"
+                        onAction="#handleDeleteBook"
+                        maxWidth="Infinity"
+                        prefHeight="38"
+                        style="-fx-background-color: #963b42;
+                               -fx-text-fill: white;
+                               -fx-background-radius: 7;"/>
+            </VBox>
+
+            <!-- Kitap formu -->
+            <VBox spacing="10" prefWidth="300" minWidth="265"
+                  style="-fx-background-color: white;
+                         -fx-background-radius: 12;
+                         -fx-padding: 15;">
+
+                <Label fx:id="formTitle"
+                       text="Yeni Kitap Kaydı"
+                       wrapText="true"
+                       style="-fx-font-size: 17px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #102c3c;"/>
+
+                <ScrollPane fitToWidth="true"
+                            hbarPolicy="NEVER"
+                            VBox.vgrow="ALWAYS"
+                            style="-fx-background-color: transparent;">
+
+                    <VBox spacing="7"
+                          style="-fx-background-color: white;
+                                 -fx-padding: 5;">
+
+                        <Label text="Kitap Adı"/>
+                        <TextField fx:id="txtTitle"
+                                   promptText="Kitap adı"
+                                   prefHeight="35"/>
+
+                        <Label text="Yazar"/>
+                        <TextField fx:id="txtAuthor"
+                                   promptText="Yazar adı"
+                                   prefHeight="35"/>
+
+                        <Label text="Yayınevi"/>
+                        <TextField fx:id="txtPublisher"
+                                   promptText="Yayınevi"
+                                   prefHeight="35"/>
+
+                        <Label text="ISBN"/>
+                        <TextField fx:id="txtISBN"
+                                   promptText="ISBN numarası"
+                                   prefHeight="35"/>
+
+                        <HBox spacing="10">
+
+                            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                <Label text="Yayın Yılı"/>
+                                <TextField fx:id="txtYear"
+                                           promptText="2026"
+                                           prefWidth="100"
+                                           prefHeight="35"/>
+                            </VBox>
+
+                            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                                <Label text="Toplam Adet"/>
+                                <TextField fx:id="txtQuantity"
+                                           promptText="Adet"
+                                           prefWidth="100"
+                                           prefHeight="35"/>
+                            </VBox>
+
+                        </HBox>
+
+                        <Label text="Kategori"/>
+                        <TextField fx:id="txtCategory" promptText="Örnek: Roman" prefHeight="35"/>
+                        <Label text="Raf Konumu"/>
+                        <TextField fx:id="txtLocation"
+                                   promptText="Örnek: A-12"
+                                   prefHeight="35"/>
+
+                    </VBox>
+                </ScrollPane>
+
+                <!-- Sabit işlem butonları -->
+                <HBox spacing="10">
+
+                    <Button text="Kaydet"
+                            onAction="#handleSaveBook"
+                            prefHeight="38"
+                            maxWidth="Infinity"
+                            HBox.hgrow="ALWAYS"
+                            style="-fx-background-color: #102c3c;
+                                   -fx-text-fill: white;
+                                   -fx-background-radius: 7;"/>
+
+                    <Button text="Temizle"
+                            onAction="#handleClearForm"
+                            prefHeight="38"
+                            maxWidth="Infinity"
+                            HBox.hgrow="ALWAYS"
+                            style="-fx-background-color: #eaf0f4;
+                                   -fx-text-fill: #102c3c;
+                                   -fx-background-radius: 7;"/>
+                </HBox>
+
+            </VBox>
+
+        </HBox>
+
+    </VBox>
+
+</AnchorPane>
