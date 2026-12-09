@@ -30,6 +30,8 @@ JavaFX kontrolcüleri ve görünümleri kullanıcı etkileşimini yönetir. Repo
 
 ## Ekip
 
-- [Rahman Sabawoon](https://github.com/sabawoonrahman942-netizen)
+- [Fazl Rahman Sabawoon](https://github.com/sabawoonrahman942-netizen)
 
-Diğer ekip üyesinin adı ve GitHub profili ile teslim deposunun bağlantısı eklenecek.
+Diğer ekip üyesinin adı ve GitHub profili eklenecek.
+
+[Özel GitHub deposu](https://github.com/sabawoonrahman942-netizen/KutuphaneYonetimSistemi)
