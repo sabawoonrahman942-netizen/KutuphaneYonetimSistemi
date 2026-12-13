@@ -4,11 +4,11 @@ Kırklareli Üniversitesi Yazılım Mimarisi ve Tasarımı dönem projesi. Üyel
 
 ## Kurulum ve çalıştırma
 
-Windows için yapılandırılmış bu projeyi çalıştırmak için JDK 23 ve Maven 3.9 veya üzeri gerekir. `mvn -version` çıktısında Maven'ın Java 23 kullandığını kontrol edin. JavaFX 22 ve SQLite JDBC bağımlılıklarını Maven indirir.
+Bu projeyi Windows, macOS veya Linux'ta çalıştırmak için JDK 23 ve Maven 3.9 veya üzeri gerekir. `mvn -version` çıktısında Maven'ın Java 23 kullandığını kontrol edin. JavaFX 22 ve SQLite JDBC bağımlılıklarını Maven indirir.
 
 ```powershell
-git clone https://github.com/sabawoonrahman942-netizen/KutuphaneYonetimSistemi-Grup30.git
-cd KutuphaneYonetimSistemi-Grup30
+git clone https://github.com/sabawoonrahman942-netizen/KutuphaneYonetimSistemi.git
+cd KutuphaneYonetimSistemi
 java -version
 mvn -version
 mvn javafx:run
@@ -16,7 +16,7 @@ mvn javafx:run
 
 Proje zaten bilgisayarınızdaysa `pom.xml` dosyasının bulunduğu klasörde `mvn javafx:run` komutunu çalıştırın.
 
-Uygulama, çalışma klasöründe `kutuphane_db.sqlite` dosyasını ve tabloları ilk çalıştırmada oluşturur. İlk yerel yönetici hesabı `admin` / `pass123` ile açılır. Varsayılan parolayla girişte, ana ekran açılmadan önce en az 8 karakterli yeni parola belirlenmelidir. Yönetici **Kullanıcılar** ekranından personel ve üye hesabı, personel ise üye hesabı oluşturabilir. Kullanıcı adı, kayıtlı e-posta veya üye/kullanıcı numarası ile giriş yapılabilir. Kullanıcı numarası personel ekranındaki **ID** sütununda görünür.
+Uygulama, çalışma klasöründe `kutuphane_db.sqlite` dosyasını ve tabloları ilk çalıştırmada oluşturur. İlk yerel yönetici hesabı `admin` / `pass123` ile açılır. Varsayılan parolayla girişte, ana ekran açılmadan önce en az 8 karakterli yeni parola belirlenmelidir. Yönetici **Üyeler** ekranından personel ve üye hesabı, personel ise üye hesabı oluşturabilir. Kullanıcı adı, kayıtlı e-posta veya üye/kullanıcı numarası ile giriş yapılabilir. Kullanıcı numarası personel ekranındaki **ID** sütununda görünür.
 
 ## Roller ve işlemler
 
@@ -59,7 +59,7 @@ Her ödünç ve rezervasyon kaydı bir üyeye ve bir kitaba bağlıdır. Henüz 
 
 ## Örnek kullanım akışı
 
-1. Yönetici olarak giriş yapın ve **Kullanıcılar** ekranından bir üye oluşturun.
+1. Yönetici olarak giriş yapın ve **Üyeler** ekranından bir üye oluşturun.
 2. Personel veya yönetici hesabıyla katalog kaydını ve ödünç verilebilecek fiziksel kopyayı hazırlayın.
 3. Üye hesabıyla **Kitap Kataloğu** ekranında kitabı bulup rezervasyon oluşturun.
 4. Personel hesabıyla **Envanter ve Ayarlar** ekranında rezervasyona uygun kopyayı ayırın ve aynı üyeye ödünç verin.
@@ -70,10 +70,14 @@ Her ödünç ve rezervasyon kaydı bir üyeye ve bir kitaba bağlıdır. Henüz 
 - [Fazl Rahman Sabawoon](https://github.com/sabawoonrahman942-netizen)
 - [Efe Aça](https://github.com/oddwickgames)
 
-[GitHub deposu](https://github.com/sabawoonrahman942-netizen/KutuphaneYonetimSistemi-Grup30)
+[GitHub deposu](https://github.com/sabawoonrahman942-netizen/KutuphaneYonetimSistemi)
 
 ## Güncelleme ve test
 
 Uygulamayı kapatıp mevcut SQLite dosyasını yedekleyin. Eski verileri kullanmak için aynı çalışma klasöründen başlatın. Bekleyen talepler için önce Envanter ve Ayarlar ekranından sırasıyla kopya ayırın.
 
-`mvn test` komutu geçici bir SQLite dosyasında e-posta, rezervasyon, yetki, iade ve ceza kurallarını sınar. [Mimari rapor ve diyagramlar](MIMARI.md) tasarım gerekçelerini içerir.
+`mvn test` komutu geçici bir SQLite dosyasında çalışır, gerçek `kutuphane_db.sqlite` dosyasına dokunmaz. Testler şunları sınar:
+
+- `LibraryTest`: e-posta tekilliği, rezervasyon sırası, yetki, iade ve ceza kuralları
+- `BookCopyStateTest`: State deseni ile fiziksel kopyanın ödünç, iade, rezervasyon, kayıp ve hasar geçişleri
+- `DesignPatternTest`: Singleton, Factory ve Strategy desenleri, sistem ayarlarının kaydı ve parolaların tuzlu özet olarak saklanması [Mimari rapor ve diyagramlar](MIMARI.md) tasarım gerekçelerini içerir.
