@@ -1,6 +1,7 @@
 package com.kutuphane.controller;
 
 import com.kutuphane.model.Book;
+import com.kutuphane.model.User;
 import com.kutuphane.repository.BookRepository;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -11,6 +12,11 @@ import java.util.Locale;
 import java.util.Objects;
 
 public class BookController {
+    private User actor;
+
+    void setActor(User actor) {
+        this.actor = actor;
+    }
 
     @FXML private TextField txtTitle, txtAuthor, txtPublisher;
     @FXML private TextField txtYear, txtISBN, txtQuantity;
@@ -137,6 +143,7 @@ public class BookController {
     // Kitap ekle veya güncelle
     @FXML
     private void handleSaveBook() {
+        if (actor == null || !actor.isStaff()) return;
 
         if (!validateInput()) {
             showAlert("Kitap bilgilerini doğru şekilde doldurun.");
@@ -183,6 +190,7 @@ public class BookController {
     // Kitap sil
     @FXML
     private void handleDeleteBook() {
+        if (actor == null || !actor.isStaff()) return;
 
         if (selectedBook == null) {
             showAlert("Önce bir kitap seçin.");

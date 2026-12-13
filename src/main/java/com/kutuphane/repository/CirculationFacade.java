@@ -168,7 +168,7 @@ public class CirculationFacade {
     }
 
     private static boolean isStaff(User user) {
-        return user != null && ("ADMIN".equals(user.getRole()) || "PERSONEL".equals(user.getRole()));
+        return user != null && user.isStaff();
     }
 
     private static void requireStaff(User user) {

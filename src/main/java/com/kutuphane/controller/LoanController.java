@@ -1,6 +1,8 @@
 package com.kutuphane.controller;
 
-import com.kutuphane.model.*;
+import com.kutuphane.model.Book;
+import com.kutuphane.model.Loan;
+import com.kutuphane.model.User;
 import com.kutuphane.repository.*;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -15,6 +17,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class LoanController {
+    private User actor;
+
+    void setActor(User actor) {
+        this.actor = actor;
+    }
 
     @FXML private TableView<Loan> loanTable;
     @FXML private TableColumn<Loan, Integer> loanIdColumn;
@@ -22,7 +29,7 @@ public class LoanController {
     @FXML private TableColumn<Loan, String> userIdColumn;
     @FXML private TableColumn<Loan, String> loanDateColumn;
     @FXML private TableColumn<Loan, String> dueDateColumn;
-    @FXML private TableColumn<Loan, Integer> returnDateColumn;
+    @FXML private TableColumn<Loan, Integer> copyIdColumn;
 
     @FXML private ComboBox<User> cmbUser;
     @FXML private ComboBox<Book> cmbBook;
@@ -49,7 +56,7 @@ public class LoanController {
         userIdColumn.setText("Üye Adı Soyadı");
         loanDateColumn.setText("Ödünç Tarihi");
         dueDateColumn.setText("Son İade Tarihi");
-        returnDateColumn.setText("Kopya ID");
+        copyIdColumn.setText("Kopya ID");
 
         // Ödünç ID
         loanIdColumn.setCellValueFactory(
@@ -84,7 +91,7 @@ public class LoanController {
                 ));
 
         // Fiziksel kopya ID
-        returnDateColumn.setCellValueFactory(
+        copyIdColumn.setCellValueFactory(
                 new PropertyValueFactory<>("copyId"));
 
         // Sütun genişlikleri
@@ -93,7 +100,7 @@ public class LoanController {
         userIdColumn.setPrefWidth(170);
         loanDateColumn.setPrefWidth(120);
         dueDateColumn.setPrefWidth(120);
-        returnDateColumn.setPrefWidth(80);
+        copyIdColumn.setPrefWidth(80);
 
         loanTable.setPlaceholder(
                 new Label("Aktif ödünç kaydı bulunamadı."));
@@ -121,11 +128,23 @@ public class LoanController {
     // Üye ve kitap listesini doldur
     private void loadComboBoxData() {
 
-        cmbUser.setItems(FXCollections.observableArrayList(
-                userRepository.findAll().stream()
-                        .filter(user -> "UYE".equals(user.getRole()))
-                        .toList()
-        ));
+        cmbUser.setValue(null);
+        cmbUser.getItems().clear();
+        cmbUser.setDisable(true);
+        userNames.clear();
+        try {
+            var members = userRepository.findMembers();
+            cmbUser.getItems().setAll(members);
+            for (User member : members) userNames.put(member.getId(), member.getFullName());
+            if (members.isEmpty()) {
+                showAlert("Kayıtlı üye yok. Kullanıcılar ekranından önce bir üye ekleyin.", false);
+            } else {
+                cmbUser.setDisable(false);
+            }
+        } catch (java.sql.SQLException e) {
+            e.printStackTrace();
+            showAlert("Üyeler veritabanından okunamadı: " + e.getMessage(), false);
+        }
 
         cmbBook.setItems(FXCollections.observableArrayList(
                 bookRepository.findAll().stream()
@@ -163,14 +182,9 @@ public class LoanController {
     private void loadLoans() {
 
         bookNames.clear();
-        userNames.clear();
 
         for (Book book : bookRepository.findAll()) {
             bookNames.put(book.getId(), book.getTitle());
-        }
-
-        for (User user : userRepository.findAll()) {
-            userNames.put(user.getId(), user.getFullName());
         }
 
         loanTable.setItems(FXCollections.observableArrayList(
@@ -183,6 +197,7 @@ public class LoanController {
     // Ödünç kitap verme
     @FXML
     private void handleLoanBook() {
+        if (actor == null || !actor.isStaff()) return;
 
         User user = cmbUser.getValue();
         Book book = cmbBook.getValue();
@@ -231,18 +246,19 @@ public class LoanController {
 
             showAlert("Kitap başarıyla ödünç verildi.", true);
 
-            loadLoans();
             loadComboBoxData();
+            loadLoans();
 
         } else {
 
-            showAlert("Ödünç verilemedi. Uygun kopya ve üyenin ödünç koşullarını kontrol edin.", false);
+            showAlert("Ödünç verilemedi. Bekleyen rezervasyon varsa önce sıradaki talebe kopya ayırın. Kopya ve üye uygunluğunu kontrol edin.", false);
         }
     }
 
     // Kitap iade alma
     @FXML
     private void handleReturnBook() {
+        if (actor == null || !actor.isStaff()) return;
 
         Loan loan = loanTable.getSelectionModel().getSelectedItem();
 
@@ -256,8 +272,8 @@ public class LoanController {
 
             showAlert("Kitap başarıyla iade alındı.", true);
 
-            loadLoans();
             loadComboBoxData();
+            loadLoans();
 
         } else {
 

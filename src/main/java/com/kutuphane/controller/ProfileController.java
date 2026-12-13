@@ -97,7 +97,7 @@ public class ProfileController {
             alert.showAndWait();
 
         } else {
-            showAlert("Profil güncellenemedi.");
+            showAlert("Profil güncellenemedi. E-posta başka bir hesapta kayıtlı olabilir.");
         }
     }
 

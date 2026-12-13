@@ -1,19 +1,63 @@
 package com.kutuphane.db;
 
+import java.io.IOException;
 import java.sql.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.net.URISyntaxException;
 
 public class DatabaseManager {
 
-    private static final String URL = "jdbc:sqlite:kutuphane_db.sqlite";
+    private static final Path DATABASE = databasePath();
+    private static final String URL = "jdbc:sqlite:" + DATABASE;
+
+    private static Path databasePath() {
+        String configured = System.getProperty("kutuphane.db");
+        if (configured != null) return Path.of(configured).toAbsolutePath().normalize();
+
+        // Maven target/classes ve IntelliJ out/production dizinlerinden proje köküne çık.
+        try {
+            var location = DatabaseManager.class.getProtectionDomain().getCodeSource().getLocation();
+            for (Path dir = Path.of(location.toURI()); dir != null; dir = dir.getParent()) {
+                if (Files.isRegularFile(dir.resolve("pom.xml")))
+                    return dir.resolve("kutuphane_db.sqlite");
+            }
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException("Proje yolu okunamadı.", e);
+        }
+        return Path.of("kutuphane_db.sqlite").toAbsolutePath().normalize();
+    }
+
+    private static void backupOnce(Connection connection) throws SQLException, IOException {
+        Path backup = DATABASE.resolveSibling(DATABASE.getFileName() + ".before-update.bak");
+        if (Files.isRegularFile(backup) && Files.size(backup) > 0) return;
+        // Yarım kalan yedeğin sonraki açılışta tamamlanmış sayılmasını önle.
+        Path temp = Files.createTempFile(DATABASE.getParent(), "kutuphane-", ".bak.tmp");
+        try {
+            try (var statement = connection.prepareStatement("VACUUM INTO ?")) {
+                statement.setString(1, temp.toString());
+                statement.execute();
+            }
+            Files.move(temp, backup);
+            System.out.println("Yedek: " + backup);
+        } finally {
+            Files.deleteIfExists(temp);
+        }
+    }
+
     private static DatabaseManager instance;
 
     private DatabaseManager() {
+        System.out.println("SQLite: " + DATABASE);
+        boolean existing = DATABASE.toFile().length() > 0;
         try (Connection conn = getConnection()) {
+            if (existing) backupOnce(conn);
 
             conn.setAutoCommit(false);
 
             try {
                 initializeDatabase(conn);
+                protectEmails(conn);
                 initializeBookCopies(conn);
                 migratePasswords(conn);
 
@@ -27,8 +71,26 @@ public class DatabaseManager {
                 throw e;
             }
 
-        } catch (SQLException e) {
-            throw new IllegalStateException("Veritabanı hatası", e);
+        } catch (SQLException | IOException e) {
+            throw new IllegalStateException("Veritabanı açılamadı veya yedeklenemedi: " + DATABASE, e);
+        }
+    }
+
+    // Eski kayıtlardaki çakışmalar açılışı engellemez. Yeni çakışmaları reddet.
+    private void protectEmails(Connection conn) throws SQLException {
+        try (var stmt = conn.createStatement()) {
+            for (String operation : new String[]{"INSERT", "UPDATE OF email"}) {
+                boolean insert = operation.equals("INSERT");
+                stmt.execute("""
+                    CREATE TRIGGER IF NOT EXISTS %s BEFORE %s ON Users
+                    WHEN trim(NEW.email) <> '' AND %s
+                    EXISTS (SELECT 1 FROM Users WHERE lower(trim(email)) = lower(trim(NEW.email))
+                            %s)
+                    BEGIN SELECT RAISE(ABORT, 'duplicate_email'); END
+                    """.formatted(insert ? "email_insert" : "email_update", operation,
+                        insert ? "" : "NEW.email IS NOT OLD.email AND",
+                        insert ? "" : "AND id <> OLD.id"));
+            }
         }
     }
 

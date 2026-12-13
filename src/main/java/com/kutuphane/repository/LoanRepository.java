@@ -155,6 +155,19 @@ public class LoanRepository implements IBaseRepository<Loan> {
                         }
                     }
                 }
+                // Önce bekleyen taleplere kopya ayrılmalı.
+                if (reservationId == 0) {
+                    try (var pending = conn.prepareStatement(
+                            "SELECT 1 FROM Reservations WHERE book_id=? AND status='WAITING' LIMIT 1")) {
+                        pending.setInt(1, loan.getBookId());
+                        try (var row = pending.executeQuery()) {
+                            if (row.next()) {
+                                conn.rollback();
+                                return null;
+                            }
+                        }
+                    }
+                }
                 BookCopy copy = reservationId == 0
                         ? copyRepository.findAvailableCopy(loan.getBookId(), conn)
                         : copyRepository.findById(reservedCopy, conn);
@@ -334,18 +347,25 @@ public class LoanRepository implements IBaseRepository<Loan> {
         String sql = """
                 UPDATE Loans SET due_date=?
                 WHERE id=? AND return_date IS NULL
+                  AND date(?) > date(loan_date)
+                  AND date(?) <= date(loan_date, '+' || (SELECT loan_days FROM Settings WHERE id=1) || ' days')
                 """;
 
+        if (loan.getDueDate() == null) return null;
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, loan.getDueDate());
+            String due = LocalDate.parse(loan.getDueDate()).toString();
+            ps.setString(3, due);
+            ps.setString(4, due);
+            ps.setString(1, due);
             ps.setInt(2, loan.getId());
 
             if (ps.executeUpdate() == 1) {
                 return findById(loan.getId());
             }
 
+        } catch (java.time.format.DateTimeParseException e) {
+            return null;
         } catch (SQLException e) {
             e.printStackTrace();
         }

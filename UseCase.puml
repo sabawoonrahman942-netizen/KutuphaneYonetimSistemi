@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam usecaseBackgroundColor #E7F5F4
+skinparam usecaseBorderColor #12665F
+actor "Üye" as U
+actor "Personel" as P
+actor "Yönetici" as A
+A --|> P
+rectangle "Kütüphane Yönetim Sistemi" {
+  usecase "Katalogda ara ve kopya sayılarını gör" as K
+  usecase "Kendi ödünçlerini, geçmişini\nve cezalarını gör" as L
+  usecase "Rezervasyon yap ve iptal et" as R
+  usecase "Giriş yap ve profilini güncelle" as G
+  usecase "Üye kaydı ve ödünç detaylarını yönet" as M
+  usecase "Kitap ve fiziksel kopyaları yönet" as B
+  usecase "Ödünç ver ve iade al" as O
+  usecase "Talepleri gör, kopya ayır ve iptal et" as T
+  usecase "Limit, süre ve günlük cezayı belirle" as S
+  usecase "Personel hesaplarını yönet" as H
+}
+U -- K
+U -- L
+U -- R
+U -- G
+P -- G
+P -- M
+P -- B
+P -- O
+P -- T
+P -- S
+A -- H
+@enduml

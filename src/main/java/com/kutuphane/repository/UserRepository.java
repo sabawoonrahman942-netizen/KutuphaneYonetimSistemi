@@ -19,7 +19,7 @@ public class UserRepository implements IBaseRepository<User> {
 
         String sql = """
                 SELECT * FROM Users WHERE username=?
-                    OR (email IS NOT NULL AND email<>'' AND lower(email)=lower(?))
+                    OR (email IS NOT NULL AND email<>'' AND lower(trim(email))=lower(?) AND 1=(SELECT COUNT(*) FROM Users u WHERE lower(trim(u.email))=lower(trim(Users.email))))
                     OR CAST(id AS TEXT)=?
                 ORDER BY CASE WHEN username=? THEN 0 WHEN CAST(id AS TEXT)=? THEN 1 ELSE 2 END, id
                 """;
@@ -42,6 +42,16 @@ public class UserRepository implements IBaseRepository<User> {
         }
 
         return null;
+    }
+
+    public List<User> findMembers() throws SQLException {
+        List<User> members = new ArrayList<>();
+        try (var conn = getOpenConnection();
+             var stmt = conn.createStatement();
+             var rows = stmt.executeQuery("SELECT * FROM Users WHERE role='UYE' ORDER BY full_name, username")) {
+            while (rows.next()) members.add(UserRepositoryFactory.createUserFromResultSet(rows));
+        }
+        return members;
     }
 
     // Kullanıcıları listele

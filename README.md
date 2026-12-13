@@ -7,16 +7,16 @@ Kırklareli Üniversitesi Yazılım Mimarisi ve Tasarımı dönem projesi. Üyel
 Windows için yapılandırılmış bu projeyi çalıştırmak için JDK 23 ve Maven 3.9 veya üzeri gerekir. `mvn -version` çıktısında Maven'ın Java 23 kullandığını kontrol edin. JavaFX 22 ve SQLite JDBC bağımlılıklarını Maven indirir.
 
 ```powershell
-git clone https://github.com/sabawoonrahman942-netizen/KutuphaneYonetimSistemi.git
-cd KutuphaneYonetimSistemi
+git clone https://github.com/sabawoonrahman942-netizen/KutuphaneYonetimSistemi-Grup30.git
+cd KutuphaneYonetimSistemi-Grup30
 java -version
 mvn -version
 mvn javafx:run
 ```
 
-Özel depoyu klonlamak için GitHub hesabınızın depoya erişimi olmalıdır. Proje zaten bilgisayarınızdaysa `pom.xml` dosyasının bulunduğu klasörde `mvn javafx:run` komutunu çalıştırın.
+Proje zaten bilgisayarınızdaysa `pom.xml` dosyasının bulunduğu klasörde `mvn javafx:run` komutunu çalıştırın.
 
-Uygulama, çalışma klasöründe `kutuphane_db.sqlite` dosyasını ve tabloları ilk çalıştırmada oluşturur. İlk yerel yönetici hesabı `admin` / `pass123` ile açılır. Yönetici ilk girişten sonra **Profil** ekranından parolasını değiştirebilir. Yönetici **Kullanıcılar** ekranından personel ve üye hesabı, personel ise üye hesabı oluşturabilir. Kullanıcı adı, kayıtlı e-posta veya üye/kullanıcı numarası ile giriş yapılabilir. Kullanıcı numarası personel ekranındaki **ID** sütununda görünür.
+Uygulama, çalışma klasöründe `kutuphane_db.sqlite` dosyasını ve tabloları ilk çalıştırmada oluşturur. İlk yerel yönetici hesabı `admin` / `pass123` ile açılır. Varsayılan parolayla girişte, ana ekran açılmadan önce en az 8 karakterli yeni parola belirlenmelidir. Yönetici **Kullanıcılar** ekranından personel ve üye hesabı, personel ise üye hesabı oluşturabilir. Kullanıcı adı, kayıtlı e-posta veya üye/kullanıcı numarası ile giriş yapılabilir. Kullanıcı numarası personel ekranındaki **ID** sütununda görünür.
 
 ## Roller ve işlemler
 
@@ -35,7 +35,7 @@ JavaFX kontrolcüleri ve görünümleri kullanıcı etkileşimini yönetir. Repo
 | Tasarım deseni | Projedeki görevi |
 |---|---|
 | Singleton | `DatabaseManager` için tek bir örnek sağlar. |
-| Factory | `UserRepositoryFactory` üzerinden kullanıcı repository'sini sağlar. |
+| Factory | `UserRepositoryFactory` ile role göre Member veya Librarian nesnesi üretir. |
 | State | Fiziksel kitap kopyasının durumunu ve durum geçişlerini yönetir. |
 | Observer | Rezervasyon ve kopya işlemleri tamamlandığında ilgili listeleri yeniler. |
 | Facade | `CirculationFacade` üzerinden rezervasyon ve kopya işlemlerini tek noktadan yürütür. |
@@ -65,10 +65,15 @@ Her ödünç ve rezervasyon kaydı bir üyeye ve bir kitaba bağlıdır. Henüz 
 4. Personel hesabıyla **Envanter ve Ayarlar** ekranında rezervasyona uygun kopyayı ayırın ve aynı üyeye ödünç verin.
 5. Üye hesabıyla **Ödünçlerim** ekranında aktif ödüncü görün. Personel iadeyi kaydettikten sonra aynı kayıt iade geçmişinde görünür.
 
-## Ekip
+## Ekip · Grup 30
 
 - [Fazl Rahman Sabawoon](https://github.com/sabawoonrahman942-netizen)
+- [Efe Aça](https://github.com/oddwickgames)
 
-Diğer ekip üyesinin adı ve GitHub profili eklenecek.
+[GitHub deposu](https://github.com/sabawoonrahman942-netizen/KutuphaneYonetimSistemi-Grup30)
 
-[Özel GitHub deposu](https://github.com/sabawoonrahman942-netizen/KutuphaneYonetimSistemi)
+## Güncelleme ve test
+
+Uygulamayı kapatıp mevcut SQLite dosyasını yedekleyin. Eski verileri kullanmak için aynı çalışma klasöründen başlatın. Bekleyen talepler için önce Envanter ve Ayarlar ekranından sırasıyla kopya ayırın.
+
+`mvn test` komutu geçici bir SQLite dosyasında e-posta, rezervasyon, yetki, iade ve ceza kurallarını sınar. [Mimari rapor ve diyagramlar](MIMARI.md) tasarım gerekçelerini içerir.

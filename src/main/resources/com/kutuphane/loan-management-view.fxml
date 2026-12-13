@@ -122,7 +122,7 @@
                     <TableColumn fx:id="dueDateColumn"
                                  text="Son İade Tarihi" prefWidth="110"/>
 
-                    <TableColumn fx:id="returnDateColumn"
+                    <TableColumn fx:id="copyIdColumn"
                                  text="İade Edilen" prefWidth="110"/>
                 </columns>
 

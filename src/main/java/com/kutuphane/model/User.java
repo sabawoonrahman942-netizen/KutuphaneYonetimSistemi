@@ -43,6 +43,10 @@ public abstract class User {
     public void setEmail(String email) { this.email = email; }
 
     public boolean canManagePersonnel() {
+        return "ADMIN".equals(role);
+    }
+
+    public boolean isStaff() {
         return "ADMIN".equals(role) || "PERSONEL".equals(role);
     }
 }

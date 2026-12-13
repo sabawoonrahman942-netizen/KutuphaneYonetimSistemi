@@ -40,9 +40,6 @@ public class UserController {
     @FXML
     public void initialize() {
 
-        cmbRole.setItems(
-                FXCollections.observableArrayList("UYE", "PERSONEL")
-        );
 
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         usernameColumn.setCellValueFactory(new PropertyValueFactory<>("username"));
@@ -95,7 +92,6 @@ public class UserController {
                     }
                 });
 
-        loadUsers();
     }
 
     private String normalize(String text) {
@@ -104,18 +100,23 @@ public class UserController {
     }
 
     public void setActor(User user) {
+        if (user == null || !user.isStaff()) throw new SecurityException("Personel yetkisi gerekli.");
         actor = user;
         cmbRole.setItems(FXCollections.observableArrayList("UYE"));
-        if ("ADMIN".equals(actor.getRole())) cmbRole.getItems().add("PERSONEL");
+        if (actor.canManagePersonnel()) cmbRole.getItems().add("PERSONEL");
         handleClearForm();
         loadUsers();
+    }
+
+    private boolean canManage(String role) {
+        return actor != null && actor.isStaff() && ("UYE".equals(role)
+                || (actor.canManagePersonnel() && "PERSONEL".equals(role)));
     }
 
     // Kullanıcıları listele
     private void loadUsers() {
         userList.setAll(userRepository.findAll().stream()
-                .filter(user -> "UYE".equals(user.getRole())
-                        || (actor != null && "ADMIN".equals(actor.getRole()) && "PERSONEL".equals(user.getRole())))
+                .filter(user -> canManage(user.getRole()))
                 .toList());
     }
 
@@ -130,8 +131,8 @@ public class UserController {
             return;
         }
 
-        if ("ADMIN".equals(cmbRole.getValue())) {
-            showAlert("Yeni ADMIN hesabı oluşturulamaz.");
+        if (!canManage(cmbRole.getValue())) {
+            showAlert("Bu rolü oluşturma yetkiniz yok.");
             return;
         }
 
@@ -141,7 +142,7 @@ public class UserController {
             handleClearForm();
             loadUsers();
         } else {
-            showAlert("Kullanıcı eklenemedi.");
+            showAlert("Kullanıcı eklenemedi. Kullanıcı adı ve e-posta başka bir hesapta kayıtlı olabilir.");
         }
     }
 
@@ -158,7 +159,7 @@ public class UserController {
 
         if (!validateFields()) return;
 
-        if (!selected.getRole().equals(cmbRole.getValue())) {
+        if (!canManage(selected.getRole()) || !selected.getRole().equals(cmbRole.getValue())) {
             showAlert("Mevcut kullanıcının rolü değiştirilemez.");
             return;
         }
@@ -175,7 +176,7 @@ public class UserController {
             handleClearForm();
             loadUsers();
         } else {
-            showAlert("Güncelleme başarısız.");
+            showAlert("Güncelleme başarısız. Kullanıcı adı ve e-posta başka bir hesapta kayıtlı olabilir.");
         }
     }
 
@@ -202,7 +203,7 @@ public class UserController {
     @FXML
     private void handleMemberLoans() {
         User selected = userTable.getSelectionModel().getSelectedItem();
-        if (selected == null || !"UYE".equals(selected.getRole())) {
+        if (!canManage("UYE") || selected == null || !"UYE".equals(selected.getRole())) {
             showAlert("Önce bir üye seçin.");
             return;
         }
@@ -224,7 +225,7 @@ public class UserController {
             return;
         }
 
-        if ("ADMIN".equals(selected.getRole())
+        if (!canManage(selected.getRole())
                 || "admin".equalsIgnoreCase(selected.getUsername())) {
             showAlert("Yönetici hesabı silinemez.");
             return;

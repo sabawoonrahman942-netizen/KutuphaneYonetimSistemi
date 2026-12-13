@@ -83,16 +83,12 @@ public class MainController {
 
     private boolean isPersonnel() {
 
-        return activeUser != null &&
-                ("ADMIN".equals(activeUser.getRole()) ||
-                        "PERSONEL".equals(activeUser.getRole()));
+        return activeUser != null && activeUser.isStaff();
     }
 
     private void applyAuthorization(String role) {
 
-        boolean isAdminOrPersonnel =
-                "ADMIN".equals(role) ||
-                        "PERSONEL".equals(role);
+        boolean isAdminOrPersonnel = isPersonnel();
 
         boolean isLoggedIn = role != null;
 
@@ -555,7 +551,8 @@ public class MainController {
 
             javafx.scene.Parent pane = loader.load();
 
-            // Profil ekranina aktif kullaniciyi aktar
+            if (loader.getController() instanceof LoanController loans) loans.setActor(activeUser);
+            if (loader.getController() instanceof BookController books) books.setActor(activeUser);
 
             if ("user-management-view.fxml".equals(fxmlFile)) {
                 UserController controller = loader.getController();

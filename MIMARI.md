@@ -2,26 +2,9 @@
 
 ## Kullanım senaryoları
 
-```mermaid
-flowchart TB
-    U["Üye"]
-    P["Personel"]
-    A["Yönetici"]
-    subgraph S["Kütüphane Yönetim Sistemi"]
-        G(["Giriş ve kendi profilini düzenleme"])
-        K(["Katalog ve kendi ödünç geçmişi"])
-        R(["Rezervasyon oluşturma ve iptal"])
-        M(["Kitap, kopya ve üye yönetimi"])
-        O(["Ödünç verme, iade ve ceza takibi"])
-        T(["Rezervasyonu kopyaya bağlama"])
-        Y(["Ödünç ve ceza ayarlarını düzenleme"])
-        H(["Personel hesabı yönetme"])
-    end
-    U --- G & K & R
-    P --- G & M & O & T & Y
-    A --- H
-    A -->|Personel yetkilerini de kullanır| P
-```
+![Kullanım senaryoları](UseCase.svg)
+
+[PlantUML kaynağı](UseCase.puml) · Yönetici, personelin bütün işlemlerini yapabilir. Üye yalnızca kendi kayıtlarına erişir.
 
 ## Veritabanı ilişkileri
 
@@ -165,3 +148,22 @@ sequenceDiagram
 | State | `BookCopy`, `BookState` ve beş somut durum | Ödünç, iade ve rezervasyon davranışı kopyanın durumuna göre belirlenir. |
 | Facade | `CirculationFacade` | Rezervasyon ve kopya işlemlerinde yetki, kopya/stok değişikliği ve işlem sınırı arayüzden tek giriş noktasıyla yönetilir. |
 | Strategy | `LateFeePolicy` ve `LoanRepository` | Ceza hesaplama algoritması, ödünç işleminin SQL kodundan ayrılır ve ödünç repository’sine verilir. Günlük hesaplama hem aktif ödünç tahmininde hem iadede kullanılır. |
+
+## Tasarım kararları ve gerekçeleri
+
+| Desen | Bu tercih hangi sorunu önlüyor? |
+|---|---|
+| Singleton | Her ekran kendi yöneticisini oluştursaydı şema ve parola dönüşümleri gereksiz yere yinelenirdi. Bağlantılar işlem başına açılır. |
+| Factory | Rolü somut sınıfa dönüştüren kurallar giriş, kayıt ve profil ekranlarında ayrı ayrı yazılsaydı aynı rol farklı biçimlerde yorumlanabilirdi. |
+| Observer | Bir kopya ayrıldığında envanter ve talep listesi birlikte değişir. Bildirim yalnızca işlem onaylandıktan sonra gönderilir. Geri alınan işlem ekrana yansımaz. |
+| State | Ödünçteki kopyanın yeniden verilmesini önleyen davranış kopyanın durumuna bağlıdır. Her ekranda ayrı uygunluk kuralları yazmak çelişki yaratırdı. |
+| Facade | Rezervasyonu iptal etmek hem talep hem de kopya kaydını etkiler. Tek işlem sınırı, bu iki kayıttan yalnızca birinin güncellenmesini önler. |
+| Strategy | Gecikme tarifesi değiştiğinde SQL kodunu değiştirmeye gerek kalmaz. Uygulama günlük tarifeyi kullanır. Alternatif tarife testte gösterilir. |
+
+## Rezervasyon sırasının işleyişi
+
+Bekleyen talep varken personel önce en eski talebe kopya ayırır. Bu aşamada doğrudan raftan ödünç verme durur. Daha önce kopya ayrılan üye kendi kopyasını alabilir. Bekleyen talep kalmadığında serbest kopyalar yeniden doğrudan verilebilir. İptal, ayrılmış kopyayı rafa döndürür. İade, kapanan ödünç kaydına tarihi ve hesaplanan cezayı yazar.
+
+## Geçiş ve veri bütünlüğü
+
+SQLite tetikleyicileri yeni kayıtlarda ve e-posta değişikliklerinde boş olmayan adreslerin tekrarını engeller. Karşılaştırmada SQLite lower ve trim işlevleri kullanılır. Eski mükerrer adresler silinmez. Bunlar düzeltilene kadar kullanıcı adı veya numarası kullanılmalıdır.

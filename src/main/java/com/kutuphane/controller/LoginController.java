@@ -28,11 +28,38 @@ public class LoginController {
         User user = userRepository.authenticate(username, password);
 
         if (user != null) {
+            if ("ADMIN".equals(user.getRole()) && "pass123".equals(password)) {
+                txtPassword.clear();
+                if (!changeInitialPassword(user)) return;
+            }
             showAlert("Başarılı", "Giriş başarılı! Hoş geldiniz, " + user.getFullName(), Alert.AlertType.INFORMATION);
             openMainView(user);
         } else {
             showAlert("Hata", "Kullanıcı adı veya şifre hatalı.", Alert.AlertType.ERROR);
         }
+    }
+
+    private boolean changeInitialPassword(User user) {
+        var dialog = new javafx.scene.control.Dialog<javafx.scene.control.ButtonType>();
+        dialog.setTitle("İlk giriş");
+        dialog.setHeaderText("Devam etmek için en az 8 karakterli yeni bir parola belirleyin.");
+        var password = new PasswordField();
+        var repeat = new PasswordField();
+        password.setPromptText("Yeni parola");
+        repeat.setPromptText("Yeni parola tekrar");
+        var ok = javafx.scene.control.ButtonType.OK;
+        var pane = dialog.getDialogPane();
+        pane.getButtonTypes().addAll(ok, javafx.scene.control.ButtonType.CANCEL);
+        pane.setContent(new javafx.scene.layout.VBox(8, password, repeat));
+        pane.lookupButton(ok).disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
+                () -> password.getText().strip().length() < 8 || !password.getText().equals(repeat.getText()),
+                password.textProperty(), repeat.textProperty()));
+        if (dialog.showAndWait().orElse(null) != ok) return false;
+        user.setPassword(password.getText());
+        boolean saved = userRepository.update(user) != null;
+        user.setPassword(null);
+        if (!saved) showAlert("Hata", "Parola kaydedilemedi.", Alert.AlertType.ERROR);
+        return saved;
     }
 
     private void openMainView(User user) {
