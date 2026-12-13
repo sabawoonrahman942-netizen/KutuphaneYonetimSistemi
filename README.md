@@ -80,4 +80,6 @@ Uygulamayı kapatıp mevcut SQLite dosyasını yedekleyin. Eski verileri kullanm
 
 - `LibraryTest`: e-posta tekilliği, rezervasyon sırası, yetki, iade ve ceza kuralları
 - `BookCopyStateTest`: State deseni ile fiziksel kopyanın ödünç, iade, rezervasyon, kayıp ve hasar geçişleri
-- `DesignPatternTest`: Singleton, Factory ve Strategy desenleri, sistem ayarlarının kaydı ve parolaların tuzlu özet olarak saklanması [Mimari rapor ve diyagramlar](MIMARI.md) tasarım gerekçelerini içerir.
+- `DesignPatternTest`: Singleton, Factory ve Strategy desenleri, sistem ayarlarının kaydı ve parolaların tuzlu özet olarak saklanması
+
+[Mimari rapor ve diyagramlar](MIMARI.md) tasarım gerekçelerini içerir.
